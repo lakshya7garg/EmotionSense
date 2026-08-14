@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmotionSense — Real-Time Facial Emotion Recognition</title>
+    <meta name="description" content="Healthcare-analytics facial emotion recognition monitoring application powered by TensorFlow CNN and OpenCV.">
+    <!-- Google Fonts: IBM Plex Sans + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="header-content">
+            <div class="brand">
+                <span class="brand-title">EMOTIONSENSE</span>
+                <span class="brand-sub">FACIAL EMOTION ANALYTICS ENGINE</span>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator" id="systemStatusDot"></span>
+                <span class="status-text mono" id="systemStatusText">SYSTEM STANDBY</span>
+                <span class="header-divider">|</span>
+                <span class="header-time mono" id="clockTicker">00:00:00 UTC</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container (Two-Zone Layout) -->
+    <main class="workspace-container">
+        
+        <!-- Zone 1: Camera Feed & Control (Left) -->
+        <section class="zone-viewport">
+            <div class="panel-header">
+                <h2 class="panel-title">MONITORING VIEWPORT</h2>
+                <span class="panel-badge mono" id="fpsBadge">0.0 FPS</span>
+            </div>
+            
+            <div class="video-frame-container" id="videoFrameContainer">
+                <video id="webcamVideo" autoplay playsinline muted></video>
+                <canvas id="overlayCanvas"></canvas>
+                <canvas id="hiddenCaptureCanvas" style="display:none;"></canvas>
+                
+                <!-- Idle / Permission Overlay -->
+                <div class="viewport-overlay" id="viewportOverlay">
+                    <div class="overlay-card">
+                        <div class="overlay-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        </div>
+                        <h3 class="overlay-title" id="overlayTitle">Camera Access Required</h3>
+                        <p class="overlay-desc" id="overlayDesc">
+                            Click <strong>Start Monitoring</strong> below to initialize camera stream and begin real-time facial analysis.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- No Face Detected Status Tag -->
+                <div class="face-status-banner hidden" id="faceStatusBanner">
+                    <span class="mono" id="faceStatusMsg">SEARCHING FOR FACE...</span>
+                </div>
+            </div>
+
+            <!-- Controls & Session Info -->
+            <div class="viewport-controls">
+                <button class="btn-primary" id="toggleMonitoringBtn">
+                    <svg class="btn-svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span id="toggleBtnText">START MONITORING</span>
+                </button>
+
+                <div class="smoothing-control">
+                    <label for="smoothingSelect" class="control-label">SMOOTHING:</label>
+                    <select id="smoothingSelect" class="control-select mono">
+                        <option value="0.2">High (α=0.20)</option>
+                        <option value="0.35" selected>Balanced (α=0.35)</option>
+                        <option value="0.6">Responsive (α=0.60)</option>
+                        <option value="1.0">Raw (No EMA)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Privacy Assurance Note -->
+            <div class="privacy-note">
+                <span class="privacy-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <p>
+                    <strong>PRIVACY ASSURANCE:</strong> Video stream is processed in-memory in real-time. No image frames, facial recordings, or personal data are stored or transmitted to external servers.
+                </p>
+            </div>
+        </section>
+
+        <!-- Zone 2: Live Emotion Analytics Readout (Right) -->
+        <section class="zone-analytics">
+            
+            <!-- Primary Classification Readout -->
+            <div class="dominant-card">
+                <div class="card-label">PRIMARY CLASSIFICATION</div>
+                <div class="dominant-content">
+                    <div class="dominant-name" id="dominantEmotion">STANDBY</div>
+                    <div class="dominant-score mono" id="dominantPercentage">0.0%</div>
+                </div>
+                <div class="dominant-meta mono">
+                    <span>CONFIDENCE METRIC: <strong id="confidenceScore">0.0000</strong></span>
+                    <span id="dominantStatus">INACTIVE</span>
+                </div>
+                <div class="low-confidence-hint hidden" id="lowConfidenceHint">
+                    <span class="hint-icon">⚡</span>
+                    <span>LOW CONFIDENCE READOUT — ADJUST LIGHTING OR FACIAL FRAMING</span>
+                </div>
+            </div>
+
+            <!-- Ranked Emotion Class Meters -->
+            <div class="meters-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">EMOTION PROBABILITY DISTRIBUTION</h3>
+                    <span class="panel-subtitle mono">7-CLASS PROBABILITIES</span>
+                </div>
+
+                <div class="meters-list" id="metersList">
+                    <!-- Dynamic meter bars generated via app.js -->
+                </div>
+            </div>
+
+            <!-- Real-Time Telemetry & Diagnostics -->
+            <div class="telemetry-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">SESSION DIAGNOSTICS</h3>
+                </div>
+                <div class="telemetry-grid mono">
+                    <div class="telemetry-item">
+                        <span class="tel-label">INFERENCE TIME</span>
+                        <span class="tel-value" id="telInference">0.0 ms</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="tel-label">FRAME RATE</span>
+                        <span class="tel-value" id="telFps">0.0 FPS</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="tel-label">PROCESSED FRAMES</span>
+                        <span class="tel-value" id="telFrames">0</span>
+                    </div>
+                    <div class="telemetry-item">
+                        <span class="tel-label">STREAM PROTOCOL</span>
+                        <span class="tel-value" id="telProtocol">WebSocket</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- About System Specification Section -->
+    <section class="about-section" id="about">
+        <div class="about-container">
+            <h2 class="about-heading">SYSTEM SPECIFICATION & ARCHITECTURE</h2>
+            
+            <!-- Dynamic Stats Row -->
+            <div class="stats-row mono">
+                <div class="stat-box">
+                    <span class="stat-label">MODEL ACCURACY</span>
+                    <span class="stat-value" id="statAccuracy">LOADING...</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">EMOTION CLASSES</span>
+                    <span class="stat-value" id="statClasses">7</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">INFERENCE RATE</span>
+                    <span class="stat-value" id="statInference">REAL-TIME (~10 FPS)</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">TECH STACK</span>
+                    <span class="stat-value">TENSORFLOW · OPENCV · FASTAPI</span>
+                </div>
+            </div>
+
+            <!-- Technical Explanations -->
+            <div class="about-grid">
+                <div class="about-block">
+                    <h3>WHAT IT IS</h3>
+                    <p>
+                        EmotionSense is a healthcare-analytics-oriented real-time monitoring tool designed to detect human faces in video feeds and classify facial expressions across seven core emotional states: happy, neutral, sad, surprise, angry, fear, and disgust. Built with a restrained, clinical aesthetic, it provides low-latency confidence scoring and telemetry for physiological and observational research.
+                    </p>
+                </div>
+                <div class="about-block">
+                    <h3>HOW IT WORKS</h3>
+                    <p>
+                        Webcam video frames are sampled at 5–10 FPS and processed through an OpenCV face detection pipeline to crop facial region-of-interest (ROI) tensors. The cropped 48×48 normalized grayscale image is evaluated by a 4-block Convolutional Neural Network (CNN) with Batch Normalization and Softmax output layers, producing real-time probability vectors smoothed via Exponential Moving Average (EMA).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Credit Line -->
+    <footer class="app-footer">
+        <p class="footer-credit">Made with ❤️ by Lakshya Garg</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

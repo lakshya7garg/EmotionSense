@@ -1,0 +1,22 @@
+# Virtual Environment
+venv/
+env/
+ENV/
+
+# Python Cache & Bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment & Secrets
+.env
+.env.local
+
+# Logs & Temporary Output
+*.log
+scratch/
+.DS_Store
+images/
+.vscode/
+.idea/

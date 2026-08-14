@@ -1,0 +1,184 @@
+{
+  "model": "D:\\Projects\\EmotionSense\\models\\emotionsense_cnn.keras",
+  "split": "D:\\Projects\\EmotionSense\\images\\validation",
+  "accuracy": 0.1951599207472403,
+  "labels": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "neutral",
+    "sad",
+    "surprise"
+  ],
+  "class_index_to_label": {
+    "0": "angry",
+    "1": "disgust",
+    "2": "fear",
+    "3": "happy",
+    "4": "neutral",
+    "5": "sad",
+    "6": "surprise"
+  },
+  "preprocessing": {
+    "input_size": [
+      48,
+      48
+    ],
+    "color_space": "grayscale",
+    "histogram_equalization": false,
+    "resize_interpolation": "INTER_AREA",
+    "normalization": "minus1_plus1_fixed_127_5",
+    "output_shape": [
+      48,
+      48,
+      1
+    ],
+    "output_dtype": "float32",
+    "output_range": [
+      -1.0,
+      1.0
+    ],
+    "face_crop_padding_ratio": 0.08,
+    "label_mapping": {
+      "0": "angry",
+      "1": "disgust",
+      "2": "fear",
+      "3": "happy",
+      "4": "neutral",
+      "5": "sad",
+      "6": "surprise"
+    }
+  },
+  "class_counts": {
+    "angry": 960,
+    "disgust": 111,
+    "fear": 1018,
+    "happy": 1825,
+    "neutral": 1216,
+    "sad": 1139,
+    "surprise": 797
+  },
+  "confusion_matrix": [
+    [
+      31,
+      7,
+      0,
+      438,
+      65,
+      68,
+      351
+    ],
+    [
+      5,
+      2,
+      0,
+      60,
+      5,
+      2,
+      37
+    ],
+    [
+      25,
+      7,
+      0,
+      528,
+      43,
+      35,
+      380
+    ],
+    [
+      64,
+      9,
+      0,
+      913,
+      150,
+      65,
+      624
+    ],
+    [
+      52,
+      11,
+      0,
+      623,
+      96,
+      33,
+      401
+    ],
+    [
+      41,
+      11,
+      0,
+      527,
+      93,
+      57,
+      410
+    ],
+    [
+      8,
+      1,
+      0,
+      466,
+      28,
+      14,
+      280
+    ]
+  ],
+  "classification_report": {
+    "angry": {
+      "precision": 0.13716814159292035,
+      "recall": 0.03229166666666667,
+      "f1-score": 0.05227655986509275,
+      "support": 960.0
+    },
+    "disgust": {
+      "precision": 0.041666666666666664,
+      "recall": 0.018018018018018018,
+      "f1-score": 0.025157232704402517,
+      "support": 111.0
+    },
+    "fear": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1018.0
+    },
+    "happy": {
+      "precision": 0.25682137834036567,
+      "recall": 0.5002739726027398,
+      "f1-score": 0.33940520446096656,
+      "support": 1825.0
+    },
+    "neutral": {
+      "precision": 0.2,
+      "recall": 0.07894736842105263,
+      "f1-score": 0.11320754716981132,
+      "support": 1216.0
+    },
+    "sad": {
+      "precision": 0.20802919708029197,
+      "recall": 0.05004389815627744,
+      "f1-score": 0.08067940552016985,
+      "support": 1139.0
+    },
+    "surprise": {
+      "precision": 0.11276681433749497,
+      "recall": 0.35131744040150564,
+      "f1-score": 0.17073170731707318,
+      "support": 797.0
+    },
+    "accuracy": 0.1951599207472403,
+    "macro avg": {
+      "precision": 0.13663602828824853,
+      "recall": 0.14727033775232287,
+      "f1-score": 0.1116368081482166,
+      "support": 7066.0
+    },
+    "weighted avg": {
+      "precision": 0.16629292922471084,
+      "recall": 0.1951599207472403,
+      "f1-score": 0.1469034587347315,
+      "support": 7066.0
+    }
+  }
+}

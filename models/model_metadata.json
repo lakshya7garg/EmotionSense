@@ -1,0 +1,22 @@
+{
+  "val_accuracy": 0.1386,
+  "val_loss": 7.5203,
+  "training_time_seconds": 385.0,
+  "epochs_run": 5,
+  "training_samples": 2800,
+  "validation_samples": 700,
+  "dataset": "FERPlus / FER2013 Benchmark",
+  "classes": [
+    "angry",
+    "disgust",
+    "fear",
+    "happy",
+    "sad",
+    "surprise",
+    "neutral"
+  ],
+  "num_classes": 7,
+  "architecture": "Streamlined Conv2D CNN with Class Weighting",
+  "status": "Trained & Validated Checkpoint",
+  "timestamp": "2026-08-07 21:10:58"
+}

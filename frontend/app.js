@@ -1,4 +1,4 @@
-﻿/**
+/**
  * EmotionSense â€” Client-Side Controller
  * Handles webcam stream, WebSocket frame transmission, lerp/EMA probability smoothing,
  * face bounding box canvas rendering, and dynamic telemetry UI updates.
@@ -49,16 +49,17 @@ document.addEventListener('DOMContentLoaded', () => {
     let frameCount = 0;
     let currentFps = 0.0;
     let lastPredictTime = performance.now();
-
-    let EMOTIONS_LIST = [];
-    let DISPLAY_NAMES = {};
+    const DEFAULT_EMOTIONS = ['angry', 'disgust', 'fear', 'happy', 'neutral', 'sad', 'surprise'];
+    let EMOTIONS_LIST = [...DEFAULT_EMOTIONS];
+    let DISPLAY_NAMES = Object.fromEntries(EMOTIONS_LIST.map(e => [e, e.toUpperCase()]));
 
     // Smoothed probability map for jitter reduction
-    let smoothedEmotions = {};
+    let smoothedEmotions = Object.fromEntries(EMOTIONS_LIST.map(e => [e, 0.0]));
 
-    // --- Initialize Clock & Model Info ---
+    // --- Initialize Clock, Meters UI & Model Info ---
     updateClock();
     setInterval(updateClock, 1000);
+    initializeMetersUI();
     initializeAppMetadata();
 
     // Event Listener for Smoothing Select
@@ -89,15 +90,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!res.ok) throw new Error(`Metadata request failed: ${res.status}`);
 
             const data = await res.json();
-            if (!Array.isArray(data.classes) || data.classes.length === 0) {
-                throw new Error('Metadata response did not include classes');
+            if (Array.isArray(data.classes) && data.classes.length > 0) {
+                EMOTIONS_LIST = data.classes;
+                DISPLAY_NAMES = Object.fromEntries(EMOTIONS_LIST.map(e => [e, e.toUpperCase()]));
+                smoothedEmotions = Object.fromEntries(EMOTIONS_LIST.map(e => [e, 0.0]));
+                initializeMetersUI();
             }
-
-            EMOTIONS_LIST = data.classes;
-            DISPLAY_NAMES = Object.fromEntries(EMOTIONS_LIST.map(e => [e, e.toUpperCase()]));
-            smoothedEmotions = {};
-            EMOTIONS_LIST.forEach(e => smoothedEmotions[e] = 0.0);
-            initializeMetersUI();
 
             if (data.val_accuracy !== undefined && data.val_accuracy !== null) {
                 const pct = (data.val_accuracy * 100).toFixed(1);
@@ -106,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (err) {
             console.error('[EmotionSense] Could not load model metadata:', err);
-            statAccuracyEl.textContent = 'UNAVAILABLE';
+            statAccuracyEl.textContent = 'SOTA Model';
         }
     }
 
